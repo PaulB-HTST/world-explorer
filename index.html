@@ -126,7 +126,7 @@ function note(m,hide){const[,,cc,name,colour,who,val]=m;const id='n'+gid++;let w
  <text x="200" y="130" font-size="10" fill="#0009">PRACTICE DRAWING</text></svg>`}
 const PH=typeof PHOTOS==='object'?PHOTOS:{};
 const credit=p=>`<small style="display:block;opacity:.7">Photo: ${esc(p.by)}, ${esc(p.lic)}</small>`;
-const photo=(p,w,alt)=>`<img class="money" style="width:${w}px;max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto" src="${p.s}" alt="${alt}">${credit(p)}`;
+const photo=(p,w,alt)=>`<img class="money" style="width:${Math.min(w,p.mw||w)}px;max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto" src="${p.s}" alt="${alt}">${credit(p)}`;
 const photoOf=m=>PH[m[2]+'|'+m[3]];
 const older=m=>photoOf(m)&&!photoOf(m).a&&photoOf(m).o?' The photo shows an older design.':'';
 // which side to show first: [value question, place question]; 0=main photo, 1=other side
