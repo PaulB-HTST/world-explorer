@@ -108,21 +108,59 @@ const METAL={copper:['#ffd0a8','#c4703d','#7c3f1d'],silver:['#ffffff','#c3c9d1',
 let gid=0;
 function shape(n,r){if(!n)return`<circle cx="100" cy="100" r="${r}"`;const pts=[...Array(n)].map((_,i)=>{const a=i/n*2*Math.PI-Math.PI/2;return[100+r*Math.cos(a),100+r*Math.sin(a)]});
  if(n===7){let d='M'+pts[0];for(let i=1;i<=7;i++)d+=`A${r*1.8} ${r*1.8} 0 0 1 ${pts[i%7]}`;return`<path d="${d}Z"`}return`<polygon points="${pts.join(' ')}"`}
+// Original flat drawings in a 100x100 box, facing left. K = main tone, L = light detail
+const e=(x,y,rx,ry,r,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f||'K'}"${r?` transform="rotate(${r} ${x} ${y})"`:''}/>`;
+const p=(d,f)=>`<path d="${d}" fill="${f||'K'}"/>`;
+const l=(d,w,c)=>`<path d="${d}" fill="none" stroke="${c||'K'}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const leg=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/3}" fill="K"/>`;
+const ground=l('M6 88H94',2);
+const ANIMALS={
+rhino: ground+leg(34,62,10,25)+leg(47,62,10,25)+leg(68,62,10,25)+leg(79,60,10,27)+e(62,55,30,21)+e(42,54,17,18)
+ +p('M40 42Q24 44 12 62Q8 72 18 74Q30 76 42 68Z')+p('M14 62Q4 52 7 36Q14 48 23 57Z')+p('M23 54Q19 46 23 40Q27 48 31 52Z')+p('M37 44L36 30Q45 33 45 44Z')
+ +e(27,56,2,2,0,'L')+l('M90 50q6 8 3 18',2.5)+l('M46 40q-6 14 1 30M72 39q8 14 1 31',1.5,'L'),
+elephant: ground+leg(36,56,12,31)+leg(50,58,12,29)+leg(68,58,12,29)+leg(80,54,12,33)+e(63,47,30,24)+e(33,40,18,19)
+ +l('M22 40Q12 50 14 66Q15 78 7 76',9)+p('M36 22Q60 24 54 48Q50 64 38 60Q30 44 36 22Z')+l('M36 22Q60 24 54 48Q50 64 38 60',2,'L')
+ +l('M23 54Q20 68 30 68',3.5,'L')+e(26,36,2.2,2.2,0,'L')+l('M92 44q5 10 1 24',2.5),
+lion: ground+l('M76 58Q96 56 92 34',4)+e(92,32,5,7,15)+leg(42,62,8,25)+leg(52,64,8,23)+leg(70,64,8,23)+leg(78,60,8,27)+e(63,58,22,14)
+ +[...Array(14)].map((_,i)=>{const a=i/14*6.283;return e((36+17*Math.cos(a)).toFixed(1),(43+17*Math.sin(a)).toFixed(1),7,7)}).join('')+e(36,43,18,18)
+ +e(34,45,12,13,0,'L')+e(24,32,5,5)+e(45,32,5,5)+e(29,42,2,2)+e(39,42,2,2)+p('M30 49h8l-4 5Z')+l('M34 54v3q-4 3-7 0M34 57q4 3 7 0',1.4)+l('M16 49l10 2M42 51l10-2',1),
+buffalo: ground+leg(36,62,9,25)+leg(48,64,9,23)+leg(70,64,9,23)+leg(80,60,9,27)+e(63,55,29,20)+e(45,48,17,18)
+ +e(27,52,14,17,15)+e(20,66,10,8)+p('M27 36Q14 30 8 36Q2 44 10 46Q9 40 15 40Q20 41 27 43Z','K')+p('M28 36Q42 28 49 34Q55 42 47 44Q48 38 42 38Q35 39 29 43Z')
+ +l('M27 37Q14 31 9 37Q4 43 10 45M28 37Q42 29 48 35Q53 41 48 43',1.6,'L')+e(23,49,2,2,0,'L')+e(17,66,1.6,2.2,0,'L')+e(41,47,7,4,-25)+l('M91 48q5 12 0 24',2.5),
+leopard: ground+l('M80 56Q98 62 94 40Q92 32 86 34',5)+leg(34,60,8,27)+leg(45,64,8,23)+leg(69,64,8,23)+leg(78,58,8,29)+e(59,58,27,13)+e(29,46,15,14)
+ +e(18,34,5,5.5)+e(39,33,5,5.5)+e(18,34,2,2.5,0,'L')+e(39,33,2,2.5,0,'L')+e(25,52,7,5,0,'L')+e(24,43,2,1.6,0,'L')+e(35,43,2,1.6,0,'L')+p('M22 49h6l-3 4Z')
+ +[[46,52],[55,56],[50,64],[64,50],[73,55],[66,63],[80,63],[58,47],[38,70],[82,74],[49,77],[73,76],[93,45]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="L" stroke-width="1.5" stroke-dasharray="4 1.8"/>`).join(''),
+loon: p('M18 60Q34 48 58 54Q78 56 94 50Q86 68 62 70Q36 72 24 68Z')+p('M24 66Q18 46 28 34Q34 24 44 28Q52 34 44 40Q36 46 40 58Z')+p('M29 34L8 40L30 42Z')+e(37,33,2.4,2.4,0,'L')
+ +l('M29 49l10-3M29 53l10-3M30 57l9-3',1.3,'L')+[0,1,2].map(r=>[0,1,2,3,4,5].map(i=>`<rect x="${47+i*6+r*2}" y="${57+r*4}" width="2.6" height="2" fill="L"/>`).join('')).join('')
+ +l('M8 74q8-5 16 0t16 0 16 0 16 0 16 0',2.2)+l('M18 83q8-5 16 0t16 0 16 0 16 0',2.2),
+bear: l('M6 86H94',2)+p('M6 90l10-8h20l8 8zM52 90l10-6h24l8 6z')+leg(34,58,11,28)+leg(49,62,11,24)+leg(68,60,11,26)+leg(80,56,11,30)+e(64,52,28,19)+e(42,50,17,15)
+ +p('M42 38Q26 36 14 50Q6 58 12 64Q20 68 34 64Q48 60 50 48Z')+e(33,38,4.5,5,-20)+e(43,37,4,4.5)+e(24,48,2,2,0,'L')+e(10,59,3.6,3,0,'L')+l('M46 58q6 8 4 18M76 46q10 10 6 22',1.5,'L')+e(92,48,4,3),
+wheel: `<circle cx="50" cy="50" r="42" fill="none" stroke="K" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="K" stroke-width="2"/><circle cx="50" cy="50" r="12" fill="K"/><circle cx="50" cy="50" r="5" fill="L"/>`
+ +[...Array(8)].map((_,i)=>`<g transform="rotate(${i*45} 50 50)">${p('M50 39Q45 27 50 14Q55 27 50 39Z')}<circle cx="50" cy="23" r="3.2" fill="K"/></g><g transform="rotate(${i*45+22.5} 50 50)">${l('M50 38V17',2)}</g>`).join(''),
+fort: l('M4 86H96',2.5)+`<rect x="8" y="56" width="84" height="30" fill="K"/>`+[...Array(12)].map((_,i)=>`<rect x="${9+i*7}" y="51" width="4" height="6" fill="K"/>`).join('')
+ +[20,66].map(x=>`<rect x="${x}" y="34" width="14" height="52" fill="K"/>${p(`M${x-1} 35Q${x+7} 16 ${x+15} 35Z`)}${l(`M${x+7} 25v-8`,1.5)}`).join('')
+ +`<rect x="34" y="46" width="32" height="40" fill="K"/>`+p('M42 86V68Q50 55 58 68V86Z','L')+[38,46,54,62].map(x=>p(`M${x-3} 46q3-8 6 0Z`)).join('')+l('M50 46V22',1.5)+p('M50 22h13l-3 4 3 4h-13Z')
+ +[12,77,84].map(x=>p(`M${x} 80v-10q2.5-5 5 0v10Z`,'L')).join('')};
+// polar bear: white with a dark outline
+ANIMALS.bear='<g stroke="K" stroke-width="3.5" paint-order="stroke">'+ANIMALS.bear.replace(/fill="K"/g,'fill="~"').replace(/fill="L"/g,'fill="K"').replace(/fill="~"/g,'fill="L"').replace(/stroke="L"/g,'stroke="K"')+'</g>';
+const DRAWN={'South Africa|R10':['rhino','Rhino'],'South Africa|R20':['elephant','Elephant'],'South Africa|R50':['lion','Lion'],'South Africa|R100':['buffalo','Buffalo'],'South Africa|R200':['leopard','Leopard'],
+'India|₹10':['wheel','Sun Temple wheel'],'India|₹500':['fort','Red Fort'],'Canada|1 dollar (loonie)':['loon','Loon'],'Canada|2 dollars (toonie)':['bear','Polar bear']};
+const drawing=(k,x,y,s,main,light)=>`<g transform="translate(${x-s/2} ${y-s/2}) scale(${s/100})">${ANIMALS[k].replace(/"K"/g,`"${main}"`).replace(/"L"/g,`"${light}"`)}</g>`;
 function coin(m,hide){const id='g'+gid++,id2='g'+gid++,[,,cc,name,metal,n,sz,icon,txt,o={}]=m;const grad=(i,c)=>`<radialGradient id="${i}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${METAL[c][0]}"/><stop offset=".55" stop-color="${METAL[c][1]}"/><stop offset="1" stop-color="${METAL[c][2]}"/></radialGradient>`;
  const R=58+sz*34;return`<svg class="money" width="230" viewBox="0 0 200 200" role="img" aria-label="Practice drawing of a coin"><defs>${grad(id,metal)}${grad(id2,o.inner||metal)}</defs>
  <g style="filter:drop-shadow(0 6px 5px #0006)">${shape(n,R)} fill="url(#${id})" stroke="${METAL[metal][2]}" stroke-width="3"/></g>
  <circle cx="100" cy="100" r="${R*.84}" fill="none" stroke="${METAL[metal][2]}" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>
  ${o.inner?`<circle cx="100" cy="100" r="${R*.64}" fill="url(#${id2})" stroke="${METAL[o.inner][2]}" stroke-width="2"/>`:''}
- <text x="${o.hole?58:100}" y="${o.hole?112:96}" font-size="${o.hole?30:R*.6}" text-anchor="middle" style="filter:grayscale(1) sepia(.5) contrast(.8)" opacity=".8">${icon}</text>
+ ${DRAWN[cc+'|'+name]?drawing(DRAWN[cc+'|'+name][0],100,100-R*.14,R*.98,o.inner==='gold'?'#6b4c0c':'#5a3f0a','#fbe9a8'):`<text x="${o.hole?58:100}" y="${o.hole?112:96}" font-size="${o.hole?30:R*.6}" text-anchor="middle" style="filter:grayscale(1) sepia(.5) contrast(.8)" opacity=".8">${icon}</text>`}
  ${o.hole?`<circle cx="100" cy="100" r="17" fill="#fff" stroke="${METAL[metal][2]}" stroke-width="4"/>`:''}
  <text x="${o.hole?143:100}" y="${o.hole?109:100+R*.5}" font-size="${o.hole?21:R*.28}" font-weight="800" text-anchor="middle" fill="#3a2a10">${hide?'?':txt}</text></svg>`}
 function note(m,hide){const[,,cc,name,colour,who,val]=m;const id='n'+gid++;let waves='';for(let j=0;j<9;j++){let d='M0 '+(20+j*19);for(let i=0;i<=34;i++)d+=` L${i*10} ${20+j*19+9*Math.sin(i*.6+j)}`;waves+=`<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".35"/>`}
  let ros='';for(let i=0;i<18;i++)ros+=`<ellipse cx="262" cy="92" rx="52" ry="18" fill="none" stroke="#000" stroke-opacity=".14" transform="rotate(${i*10} 262 92)"/>`;
  const v=hide?'?':val;return`<svg class="money" width="340" viewBox="0 0 340 185" role="img" aria-label="Practice drawing of a banknote"><defs><linearGradient id="${id}" x2="1" y2="1"><stop offset="0" stop-color="${colour}"/><stop offset=".55" stop-color="#f4efe4"/><stop offset="1" stop-color="${colour}"/></linearGradient></defs>
  <rect width="340" height="185" rx="8" fill="url(#${id})"/>${waves}${ros}<rect x="7" y="7" width="326" height="171" rx="5" fill="none" stroke="${colour}" stroke-width="5"/>
- <ellipse cx="88" cy="92" rx="48" ry="62" fill="#fff9" stroke="#0005" stroke-width="2"/><circle cx="88" cy="74" r="20" fill="#0005"/><path d="M52 138q4-40 36-40t36 40q-36 26-72 0z" fill="#0005"/>
+ ${DRAWN[cc+'|'+name]?`<rect x="32" y="46" width="122" height="108" rx="12" fill="#fffc" stroke="#0005" stroke-width="2"/>`+drawing(DRAWN[cc+'|'+name][0],93,100,104,'#2b2b33','#fff'):`<ellipse cx="88" cy="92" rx="48" ry="62" fill="#fff9" stroke="#0005" stroke-width="2"/><circle cx="88" cy="74" r="20" fill="#0005"/><path d="M52 138q4-40 36-40t36 40q-36 26-72 0z" fill="#0005"/>`}
  <text x="18" y="40" font-size="28" font-weight="900" fill="#111">${v}</text><text x="322" y="168" font-size="40" font-weight="900" text-anchor="end" fill="#111">${v}</text>
- <text x="170" y="30" font-size="13" font-weight="700" fill="#111">${hide?'':esc(cc.toUpperCase())}</text><text x="88" y="170" font-size="12" font-weight="700" text-anchor="middle" fill="#111">${esc(who)}</text>
+ <text x="170" y="30" font-size="13" font-weight="700" fill="#111">${hide?'':esc(cc.toUpperCase())}</text><text x="88" y="170" font-size="12" font-weight="700" text-anchor="middle" fill="#111">${esc(DRAWN[cc+'|'+name]?DRAWN[cc+'|'+name][1]:who)}</text>
  <text x="200" y="130" font-size="10" fill="#0009">PRACTICE DRAWING</text></svg>`}
 const PH=typeof PHOTOS==='object'?PHOTOS:{};
 const credit=p=>`<small style="display:block;opacity:.7">Photo: ${esc(p.by)}, ${esc(p.lic)}</small>`;
@@ -164,11 +202,11 @@ const notes=(cc,rows)=>rows.forEach(([n,col,who,val,clue])=>N(cc,n,col,who,val,c
 notes('United Kingdom',[['£5','#3fb8b0','Winston Churchill','£5','Turquoise, with Winston Churchill.'],['£10','#ee8a3a','Jane Austen','£10','Orange, with the author Jane Austen.'],['£20','#8a63b8','J. M. W. Turner','£20','Purple, with the painter J. M. W. Turner.'],['£50','#d9535f','Alan Turing','£50','Red, with the computer pioneer Alan Turing.']]);
 notes('United States',[['$1','#8fae8b','George Washington','$1','US notes are mostly green. George Washington is on the $1.'],['$5','#a99bbd','Abraham Lincoln','$5','Abraham Lincoln is on the $5.'],['$10','#d9a46c','Alexander Hamilton','$10','Alexander Hamilton is on the $10.'],['$20','#9dbb8a','Andrew Jackson','$20','Andrew Jackson is on the $20.'],['$100','#86b7c9','Benjamin Franklin','$100','Benjamin Franklin is on the $100.']]);
 [['€5','#9aa3a8','grey'],['€10','#d8646a','red'],['€20','#5b86c9','blue'],['€50','#e89a45','orange'],['€100','#68ac72','green'],['€200','#dcc24a','yellow']].forEach(([v,c,w])=>N('the euro area',v,c,'Bridges and arches',v,`The ${v} note is ${w}. Euro notes show windows and bridges instead of people.`));
-notes('India',[['₹10','#9a6a4f','Mahatma Gandhi','₹10','Chocolate brown, with Mahatma Gandhi.'],['₹100','#a99ad0','Mahatma Gandhi','₹100','Lavender, with Mahatma Gandhi.'],['₹500','#9a9a93','Mahatma Gandhi','₹500','Stone grey, with Mahatma Gandhi.']]);
+notes('India',[['₹10','#9a6a4f','Mahatma Gandhi','₹10','Chocolate brown. Mahatma Gandhi is on the front and a stone wheel from the Sun Temple on the back.'],['₹100','#a99ad0','Mahatma Gandhi','₹100','Lavender, with Mahatma Gandhi.'],['₹500','#9a9a93','Mahatma Gandhi','₹500','Stone grey. Mahatma Gandhi is on the front and the Red Fort on the back.']]);
 notes('China',[['10 yuan','#5f8fc4','Mao Zedong','¥10','Blue, with Mao Zedong.'],['20 yuan','#a58a5c','Mao Zedong','¥20','Brown, with Mao Zedong.'],['50 yuan','#5f9c72','Mao Zedong','¥50','Green, with Mao Zedong.'],['100 yuan','#d4525c','Mao Zedong','¥100','Red, with Mao Zedong.']]);
 notes('Japan',[['1,000 yen','#7ca8cf','Kitasato Shibasaburō','¥1000'],['5,000 yen','#a590bd','Tsuda Umeko','¥5000'],['10,000 yen','#b59a74','Shibusawa Eiichi','¥10000']]);
 notes('Australia',[['$5','#d98cb0','','$5','Australia’s purple-pink note.'],['$10','#5d92cc','','$10','Australia’s blue note.'],['$50','#e4c84e','','$50','Australia’s yellow note.']]);
-notes('South Africa',[['R10','#6aa56c','Nelson Mandela','R10'],['R20','#a9784f','Nelson Mandela','R20'],['R50','#cc5a5f','Nelson Mandela','R50'],['R100','#5c86bd','Nelson Mandela','R100'],['R200','#e28d3e','Nelson Mandela','R200']]);
+notes('South Africa',[['R10','#6aa56c','Nelson Mandela','R10','Green. Nelson Mandela is on the front and a rhino on the back.'],['R20','#a9784f','Nelson Mandela','R20','Brown. Nelson Mandela is on the front and an elephant on the back.'],['R50','#cc5a5f','Nelson Mandela','R50','Red. Nelson Mandela is on the front and a lion on the back.'],['R100','#5c86bd','Nelson Mandela','R100','Blue. Nelson Mandela is on the front and a buffalo on the back.'],['R200','#e28d3e','Nelson Mandela','R200','Orange. Nelson Mandela is on the front and a leopard on the back.']]);
 /* added later: keep at the end so saved progress still matches */
 C('Australia','5 cents','silver',0,.15,'🦔','5c','Small and silver, with an echidna.');
 C('Australia','10 cents','silver',0,.4,'🪶','10c','Silver, with a lyrebird.');
